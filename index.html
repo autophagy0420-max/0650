@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>매원초등학교 청소당번 뽑기</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --accent: #f59e0b;
+            --bg-gradient: radial-gradient(circle at top left, #f8fafc, #e2e8f0);
+            --card-bg: rgba(255, 255, 255, 0.8);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* Decorative background elements */
+        .bg-blob {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            filter: blur(100px);
+            opacity: 0.15;
+            z-index: -1;
+            border-radius: 50%;
+        }
+
+        .blob-1 { top: -100px; left: -100px; }
+        .blob-2 { bottom: -100px; right: -100px; }
+
+        .container {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 32px;
+            padding: 3rem 2rem;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: var(--glass-shadow);
+            position: relative;
+            animation: containerIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes containerIn {
+            from { opacity: 0; transform: translateY(30px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Header Section */
+        .title-area {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .school-badge {
+            display: inline-block;
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            letter-spacing: 0.5px;
+        }
+
+        .title-area h1 {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(to right, #1e293b, #475569);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.75rem;
+        }
+
+        .title-area p {
+            font-size: 16px;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        /* Grid Section */
+        .num-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+            gap: 10px;
+            margin-bottom: 2.5rem;
+            perspective: 1000px;
+        }
+
+        .num-pill {
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
+            background: #fff;
+            color: #64748b;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: default;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        .num-pill.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: scale(1.1) translateZ(10px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .num-pill.used {
+            opacity: 0.4;
+            transform: scale(0.9);
+            filter: grayscale(1);
+        }
+
+        /* Lottery Stage */
+        .stage-container {
+            background: rgba(0, 0, 0, 0.03);
+            border-radius: 24px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ball-stage {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            min-height: 80px;
+        }
+
+        .ball {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 700;
+            background: #fff;
+            color: #cbd5e1;
+            border: 2px solid #e2e8f0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .ball.picked {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border-color: transparent;
+            transform: scale(1.1);
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+        }
+
+        .ball.shuffling {
+            animation: shuffle 0.15s linear infinite;
+            color: var(--primary);
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        @keyframes shuffle {
+            0% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-5px) scale(1.05); }
+            100% { transform: translateY(0) scale(1); }
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 2.5rem;
+        }
+
+        .pick-btn {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 18px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .pick-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(99, 102, 241, 0.3);
+        }
+
+        .pick-btn:active {
+            transform: translateY(0);
+        }
+
+        .pick-btn:disabled {
+            background: #e2e8f0;
+            color: #94a3b8;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .reset-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid #e2e8f0;
+            padding: 12px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .reset-btn:hover {
+            background: rgba(0, 0, 0, 0.02);
+            color: var(--text-main);
+            border-color: #cbd5e1;
+        }
+
+        /* Results List */
+        .result-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .result-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 20px;
+            background: white;
+            border-radius: 20px;
+            border: 1px solid #f1f5f9;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+            animation: itemFadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        @keyframes itemFadeIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .result-rank {
+            width: 32px;
+            height: 32px;
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .result-num-text {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .result-info {
+            flex-grow: 1;
+        }
+
+        .result-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .result-tag {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .status-badge {
+            text-align: center;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+            min-height: 21px;
+        }
+
+        @media (max-width: 480px) {
+            .container { padding: 2rem 1.5rem; }
+            .title-area h1 { font-size: 24px; }
+            .ball { width: 50px; height: 50px; font-size: 20px; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+
+    <div class="container">
+        <div class="title-area">
+            <span class="school-badge">MAEWON ELEMENTARY</span>
+            <h1>매원초등학교 청소당번 뽑기</h1>
+            <p>1번부터 25번까지의 학생 중 오늘의 당번 5명을 뽑습니다.</p>
+        </div>
+
+        <div class="num-grid" id="numGrid"></div>
+
+        <div class="stage-container">
+            <div class="ball-stage" id="ballStage">
+                <div class="ball" id="b0">?</div>
+                <div class="ball" id="b1">?</div>
+                <div class="ball" id="b2">?</div>
+                <div class="ball" id="b3">?</div>
+                <div class="ball" id="b4">?</div>
+            </div>
+        </div>
+
+        <div class="status-badge" id="statusText">행운의 주인공은 누구일까요?</div>
+
+        <div class="controls">
+            <button class="pick-btn" id="pickBtn" onclick="startLottery()">
+                <span>✨</span>
+                <span>당번 추첨 시작</span>
+            </button>
+            <button class="reset-btn" id="resetBtn" onclick="resetLottery()">초기화</button>
+        </div>
+
+        <div class="result-list" id="resultList"></div>
+    </div>
+
+    <script>
+        let isRolling = false;
+        const totalStudents = 25;
+        const picksNeeded = 5;
+
+        // Initialize Number Grid
+        function initGrid() {
+            const grid = document.getElementById('numGrid');
+            grid.innerHTML = '';
+            for (let i = 1; i <= totalStudents; i++) {
+                const pill = document.createElement('div');
+                pill.className = 'num-pill';
+                pill.id = `pill-${i}`;
+                pill.textContent = i;
+                grid.appendChild(pill);
+            }
+        }
+
+        // Reset All
+        function resetLottery() {
+            if (isRolling) return;
+            
+            isRolling = false;
+            document.getElementById('pickBtn').disabled = false;
+            document.getElementById('statusText').textContent = '행운의 주인공은 누구일까요?';
+            document.getElementById('resultList').innerHTML = '';
+            
+            for (let i = 0; i < picksNeeded; i++) {
+                const ball = document.getElementById(`b${i}`);
+                ball.textContent = '?';
+                ball.className = 'ball';
+            }
+            
+            initGrid();
+        }
+
+        // Start Lottery
+        async function startLottery() {
+            if (isRolling) return;
+            isRolling = true;
+            
+            const pickBtn = document.getElementById('pickBtn');
+            const statusText = document.getElementById('statusText');
+            const resultList = document.getElementById('resultList');
+            
+            pickBtn.disabled = true;
+            resultList.innerHTML = '';
+            statusText.textContent = '두구두구... 추첨 중!';
+
+            // Generate 5 unique numbers
+            const numbers = Array.from({ length: totalStudents }, (_, i) => i + 1);
+            const chosen = [];
+            for (let i = 0; i < picksNeeded; i++) {
+                const randomIndex = Math.floor(Math.random() * numbers.length);
+                chosen.push(numbers.splice(randomIndex, 1)[0]);
+            }
+
+            // Animate each ball
+            for (let i = 0; i < picksNeeded; i++) {
+                await animateBall(i, chosen[i]);
+            }
+
+            statusText.textContent = '🎉 오늘 청소 당번이 모두 결정되었습니다!';
+            isRolling = false;
+            
+            // Celebration Confetti
+            fireConfetti();
+        }
+
+        function animateBall(index, targetNum) {
+            return new Promise((resolve) => {
+                const ball = document.getElementById(`b${index}`);
+                ball.classList.add('shuffling');
+                
+                let count = 0;
+                const maxCount = 15 + (index * 5); // Each ball spins longer
+                
+                const interval = setInterval(() => {
+                    ball.textContent = Math.floor(Math.random() * totalStudents) + 1;
+                    count++;
+                    
+                    if (count >= maxCount) {
+                        clearInterval(interval);
+                        ball.classList.remove('shuffling');
+                        ball.classList.add('picked');
+                        ball.textContent = targetNum;
+                        
+                        // Mark grid
+                        const pill = document.getElementById(`pill-${targetNum}`);
+                        if (pill) pill.classList.add('active');
+                        
+                        // Add to result list
+                        appendResult(index + 1, targetNum);
+                        
+                        resolve();
+                    }
+                }, 60);
+            });
+        }
+
+        function appendResult(rank, num) {
+            const list = document.getElementById('resultList');
+            const item = document.createElement('div');
+            item.className = 'result-item';
+            item.style.animationDelay = `${rank * 0.1}s`;
+            item.innerHTML = `
+                <div class="result-rank">${rank}</div>
+                <div class="result-info">
+                    <div class="result-label">${num}번 학생</div>
+                    <div class="result-tag">오늘의 청소 당번</div>
+                </div>
+                <div class="result-num-text">${num}</div>
+            `;
+            list.appendChild(item);
+        }
+
+        function fireConfetti() {
+            const duration = 3 * 1000;
+            const animationEnd = Date.now() + duration;
+            const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+            function randomInRange(min, max) {
+                return Math.random() * (max - min) + min;
+            }
+
+            const interval = setInterval(function() {
+                const timeLeft = animationEnd - Date.now();
+
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+
+                const particleCount = 50 * (timeLeft / duration);
+                confetti({ ...defaults, particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } });
+                confetti({ ...defaults, particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } });
+            }, 250);
+        }
+
+        // Initialize
+        initGrid();
+    </script>
+</body>
+
+</html>
+ 삽입 ───────────────────────────────
+        function addResultCard(idx, num) {
+            const list = document.getElementById('resultList');
+            const item = document.createElement('div');
+            item.className = 'result-item';
+            item.innerHTML = `
+      <div class="result-num" style="background:${BG_COLORS[idx]}">${num}번</div>
+      <div>
+        <div class="result-label">${RANK_LABELS[idx]} 당번</div>
+        <div class="result-sub">${num}번 학생</div>
+      </div>`;
+            list.appendChild(item);
+        }
+
+        // ── 초기 실행 ────────────────────────────────────
+        buildGrid();
+    </script>
+</body>
+
+</html>
